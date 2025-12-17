@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTrack | Real-Time Location Tracking</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <p>Initializing SecureTrack System...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Secure<span class="logo-red">Track</span></span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="#home" class="active"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#track"><i class="fas fa-satellite"></i> Track</a></li>
+                <li><a href="#features"><i class="fas fa-star"></i> Features</a></li>
+                <li><a href="#how-it-works"><i class="fas fa-cogs"></i> How It Works</a></li>
+                <li><a href="#contact"><i class="fas fa-headset"></i> Support</a></li>
+            </ul>
+            
+            <div class="nav-actions">
+                <button class="btn btn-login"><i class="fas fa-user"></i> Login</button>
+                <button class="btn btn-primary"><i class="fas fa-rocket"></i> Get Started</button>
+            </div>
+            
+            <div class="mobile-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Real-Time <span class="text-red">Location Tracking</span> Made Simple</h1>
+                <p class="hero-subtitle">Track devices, vehicles, or loved ones with pinpoint accuracy using phone numbers, device IDs, or QR codes.</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <h3>50K+</h3>
+                        <p>Active Trackers</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>99.8%</h3>
+                        <p>Accuracy Rate</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>24/7</h3>
+                        <p>Live Support</p>
+                    </div>
+                </div>
+                
+                <div class="cta-buttons">
+                    <button class="btn btn-primary btn-large">
+                        <i class="fas fa-play-circle"></i> Start Tracking Now
+                    </button>
+                    <button class="btn btn-secondary btn-large">
+                        <i class="fas fa-video"></i> Watch Demo
+                    </button>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="map-preview" id="mapPreview">
+                    <!-- Map will be initialized here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tracking Section -->
+    <section id="track" class="tracking-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Track Location <span class="text-red">Instantly</span></h2>
+                <p>Choose your preferred tracking method below</p>
+            </div>
+            
+            <div class="tracking-methods">
+                <!-- Phone Number Tracking -->
+                <div class="method-card active" data-method="phone">
+                    <div class="method-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Phone Number</h3>
+                    <p>Track by mobile number with consent</p>
+                    
+                    <div class="tracking-input">
+                        <div class="input-group">
+                            <select class="country-code">
+                                <option>+1</option>
+                                <option>+44</option>
+                                <option>+91</option>
+                                <option>+61</option>
+                            </select>
+                            <input type="text" id="phoneInput" placeholder="Enter phone number" maxlength="15">
+                            <button class="btn-track" id="trackPhone">
+                                <i class="fas fa-search-location"></i> Track
+                            </button>
+                        </div>
+                        <div class="input-note">
+                            <i class="fas fa-info-circle"></i> Requires recipient's permission
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Device ID Tracking -->
+                <div class="method-card" data-method="device">
+                    <div class="method-icon">
+                        <i class="fas fa-tablet-alt"></i>
+                    </div>
+                    <h3>Device ID</h3>
+                    <p>Track using unique device identifier</p>
+                    
+                    <div class="tracking-input">
+                        <div class="input-group">
+                            <input type="text" id="deviceIdInput" placeholder="Enter Device ID (IMEI/Serial)">
+                            <button class="btn-track" id="trackDevice">
+                                <i class="fas fa-search-location"></i> Track
+                            </button>
+                        </div>
+                        <div class="input-note">
+                            <i class="fas fa-info-circle"></i> Device must have location enabled
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- QR Code Tracking -->
+                <div class="method-card" data-method="qr">
+                    <div class="method-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3>QR Code</h3>
+                    <p>Scan QR code to track location</p>
+                    
+                    <div class="tracking-input">
+                        <div class="qr-scanner" id="qrScanner">
+                            <div class="qr-placeholder">
+                                <i class="fas fa-camera"></i>
+                                <p>Click to scan QR code</p>
+                            </div>
+                        </div>
+                        <button class="btn-track btn-full" id="scanQR">
+                            <i class="fas fa-camera"></i> Scan QR Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tracking Results -->
+            <div class="tracking-results" id="trackingResults">
+                <div class="results-header">
+                    <h3><i class="fas fa-map-marked-alt"></i> Tracking Results</h3>
+                    <div class="results-controls">
+                        <button class="btn-control" id="refreshResults">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn-control" id="shareResults">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-body">
+                    <div class="map-container">
+                        <div id="trackingMap"></div>
+                    </div>
+                    
+                    <div class="tracking-details">
+                        <div class="detail-card">
+                            <h4><i class="fas fa-info-circle"></i> Tracking Information</h4>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value status-active" id="trackingStatus">
+                                    <i class="fas fa-circle"></i> Active Tracking
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Updated:</span>
+                                <span class="detail-value" id="lastUpdated">Just now</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Accuracy:</span>
+                                <span class="detail-value" id="trackingAccuracy">High (5m)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Battery Level:</span>
+                                <span class="detail-value" id="deviceBattery">85%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <h4><i class="fas fa-location-dot"></i> Location Details</h4>
+                            <div class="detail-item">
+                                <span class="detail-label">Address:</span>
+                                <span class="detail-value" id="locationAddress">
+                                    123 Main Street, New York, NY 10001
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Coordinates:</span>
+                                <span class="detail-value" id="locationCoords">
+                                    40.7128° N, 74.0060° W
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Speed:</span>
+                                <span class="detail-value" id="deviceSpeed">0 km/h</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Altitude:</span>
+                                <span class="detail-value" id="deviceAltitude">15m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-history">
+                    <h4><i class="fas fa-history"></i> Location History</h4>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">10:30 AM</div>
+                            <div class="timeline-content">
+                                <div class="timeline-location">Central Park, NY</div>
+                                <div class="timeline-status">Stopped for 5min</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">10:15 AM</div>
+                            <div class="timeline-content">
+                                <div class="timeline-location">5th Avenue, NY</div>
+                                <div class="timeline-status">Moving West</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">10:00 AM</div>
+                            <div class="timeline-content">
+                                <div class="timeline-location">Times Square, NY</div>
+                                <div class="timeline-status">Started Journey</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Advanced <span class="text-red">Tracking Features</span></h2>
+                <p>Powerful tools for precise location monitoring</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Real-Time Updates</h3>
+                    <p>Get location updates every 30 seconds with live movement tracking.</p>
+                    <div class="feature-badge">Live</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>End-to-end encryption with strict privacy controls and consent management.</p>
+                    <div class="feature-badge">Secure</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Geo-Fencing</h3>
+                    <p>Set up safe zones and get alerts when devices enter or leave areas.</p>
+                    <div class="feature-badge">Alert</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Multi-Device Tracking</h3>
+                    <p>Track multiple devices simultaneously from a single dashboard.</p>
+                    <div class="feature-badge">Multi</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h3>Location History</h3>
+                    <p>View complete location history with detailed timestamps and routes.</p>
+                    <div class="feature-badge">30 Days</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Analytics & Reports</h3>
+                    <p>Generate detailed reports and analytics on movement patterns.</p>
+                    <div class="feature-badge">Insights</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>How <span class="text-red">SecureTrack</span> Works</h2>
+                <p>Three simple steps to start tracking</p>
+            </div>
+            
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Choose Tracking Method</h3>
+                        <p>Select phone number, device ID, or QR code tracking based on your needs.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Send Tracking Request</h3>
+                        <p>Recipient receives a secure request and grants location permission.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Monitor Live Location</h3>
+                        <p>View real-time location on interactive maps with detailed analytics.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="privacy-note">
+                <i class="fas fa-lock"></i>
+                <p><strong>Privacy First:</strong> All tracking requires explicit consent. We never track locations without permission.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact/Support -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h3><i class="fas fa-headset"></i> 24/7 Support</h3>
+                    <p>Need help with tracking? Our support team is always available.</p>
+                    
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <h4>Call Us</h4>
+                                <p>+1-800-TRACK-NOW</p>
+                            </div>
+                        </div>
+                        <div class="contact-method">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h4>Email Us</h4>
+                                <p>support@securetrack.com</p>
+                            </div>
+                        </div>
+                        <div class="contact-method">
+                            <i class="fas fa-comment-dots"></i>
+                            <div>
+                                <h4>Live Chat</h4>
+                                <p>Available 24/7</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <h3>Quick Support Request</h3>
+                    <form id="supportForm">
+                        <input type="text" placeholder="Your Name" required>
+                        <input type="email" placeholder="Your Email" required>
+                        <select required>
+                            <option value="">Select Issue Type</option>
+                            <option>Tracking Problem</option>
+                            <option>Account Issue</option>
+                            <option>Billing Question</option>
+                            <option>Feature Request</option>
+                        </select>
+                        <textarea placeholder="Describe your issue..." rows="4" required></textarea>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Secure<span class="logo-red">Track</span></span>
+                    </div>
+                    <p>Advanced location tracking with privacy and precision.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#home">Home</a>
+                    <a href="#track">Tracking</a>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#contact">Support</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                    <a href="#">GDPR Compliance</a>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4>Stay Updated</h4>
+                    <p>Subscribe to our newsletter for updates.</p>
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 SecureTrack. All rights reserved. Location tracking requires consent.</p>
+                <div class="footer-badges">
+                    <span class="badge"><i class="fas fa-lock"></i> SSL Secure</span>
+                    <span class="badge"><i class="fas fa-user-shield"></i> Privacy Certified</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
